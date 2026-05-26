@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gapro - Juega, Crea, Explora</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #00B4FF;
+  --primary-dark: #0090D4;
+  --secondary: #FF6B35;
+  --accent: #7C3AED;
+  --green: #10B981;
+  --bg: #0F1117;
+  --bg2: #161B27;
+  --bg3: #1E2535;
+  --border: #2A3148;
+  --text: #E8EAF0;
+  --text2: #8B93A8;
+  --text3: #5A6278;
+  --error: #EF4444;
+  --success: #10B981;
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+/* BG animated */
+.bg-stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(0,180,255,0.12) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,0.08) 0%, transparent 50%),
+              var(--bg);
+}
+.star { position: absolute; border-radius: 50%; background: white; animation: twinkle 3s infinite alternate; }
+
+@keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.6; } }
+@keyframes fadeIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity:0; transform: translateX(-20px); } to { opacity:1; transform: translateX(0); } }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,180,255,0.4);} 50%{box-shadow:0 0 0 10px rgba(0,180,255,0);} }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+/* HEADER */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(15,17,23,0.85); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.logo-icon::before {
+  content: '';
+  position: absolute; inset: 3px;
+  background: var(--bg);
+  border-radius: 7px;
+}
+.logo-icon::after {
+  content: 'G';
+  position: absolute;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  color: var(--primary);
+  line-height: 1;
+}
+.logo-text { font-size: 22px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; }
+.logo-text span { color: var(--primary); }
+
+/* MAIN CONTAINER */
+.main { 
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  padding: 80px 20px 40px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* AUTH CARD */
+.auth-wrapper {
+  width: 100%; max-width: 440px;
+  animation: fadeIn 0.6s ease;
+}
+
+.auth-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: var(--card-shadow);
+}
+
+.auth-title {
+  font-size: 26px; font-weight: 900;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.auth-sub {
+  font-size: 14px; color: var(--text2);
+  margin-bottom: 28px;
+}
+
+/* TABS */
+.tab-row {
+  display: flex;
+  background: var(--bg3);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 28px;
+  gap: 4px;
+}
+.tab-btn {
+  flex: 1; padding: 10px;
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text2); font-family: 'Nunito', sans-serif;
+  font-size: 14px; font-weight: 700;
+  border-radius: 9px; transition: all 0.2s;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+.tab-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: var(--text); }
+
+/* FORM */
+.form-section { display: none; }
+.form-section.active { display: block; animation: fadeIn 0.3s ease; }
+
+.form-group { margin-bottom: 18px; position: relative; }
+.form-label {
+  display: block; font-size: 13px; font-weight: 700;
+  color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-input {
+  width: 100%; padding: 12px 16px;
+  background: var(--bg3); border: 1.5px solid var(--border);
+  border-radius: 12px; color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 15px;
+  transition: all 0.2s; outline: none;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,180,255,0.15); }
+.form-input.error { border-color: var(--error); animation: shake 0.4s ease; }
+.form-input.success { border-color: var(--success); }
+.form-input::placeholder { color: var(--text3); }
+
+.input-icon { position: relative; }
+.input-icon .form-input { padding-left: 44px; }
+.input-icon .icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); font-size: 18px; pointer-events: none;
+}
+
+.toggle-pass {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  font-size: 18px; transition: color 0.2s;
+}
+.toggle-pass:hover { color: var(--text2); }
+
+.error-msg {
+  font-size: 12px; color: var(--error);
+  margin-top: 5px; display: none; animation: slideIn 0.2s ease;
+}
+.error-msg.show { display: block; }
+.success-msg {
+  font-size: 12px; color: var(--success);
+  margin-top: 5px; display: none; animation: slideIn 0.2s ease;
+}
+.success-msg.show { display: block; }
+
+/* Date row */
+.date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Gender row */
+.gender-row { display: flex; gap: 10px; }
+.gender-btn {
+  flex: 1; padding: 12px;
+  background: var(--bg3); border: 1.5px solid var(--border);
+  border-radius: 12px; cursor: pointer; transition: all 0.2s;
+  color: var(--text2); font-family: 'Nunito', sans-serif;
+  font-size: 14px; font-weight: 700; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.gender-btn.selected { border-color: var(--primary); background: rgba(0,180,255,0.1); color: var(--primary); }
+.gender-btn:hover:not(.selected) { border-color: var(--text3); }
+.gender-icon { font-size: 24px; }
+
+/* Password strength */
+.pass-strength { margin-top: 6px; }
+.pass-bar { height: 4px; border-radius: 2px; background: var(--bg3); overflow: hidden; margin-bottom: 4px; }
+.pass-fill { height: 100%; width: 0; border-radius: 2px; transition: all 0.3s; }
+.pass-label { font-size: 11px; color: var(--text3); }
+
+/* Checkbox */
+.check-row { display: flex; align-items: flex-start; gap: 10px; }
+.check-box {
+  width: 18px; height: 18px; min-width: 18px;
+  background: var(--bg3); border: 1.5px solid var(--border);
+  border-radius: 5px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.check-box.checked { background: var(--primary); border-color: var(--primary); }
+.check-box.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 900; }
+.check-label { font-size: 13px; color: var(--text2); line-height: 1.5; cursor: pointer; }
+.check-label a { color: var(--primary); text-decoration: none; }
+
+/* CAPTCHA */
+.captcha-box {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.captcha-q { font-size: 14px; color: var(--text2); }
+.captcha-q strong { color: var(--text); }
+.captcha-input {
+  width: 60px; padding: 6px 10px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 15px;
+  outline: none; text-align: center;
+}
+.captcha-input:focus { border-color: var(--primary); }
+
+/* LOGIN ATTEMPTS */
+.attempts-bar {
+  background: var(--bg3); border-radius: 10px; padding: 10px 14px;
+  display: none; margin-bottom: 16px;
+  border: 1px solid rgba(239,68,68,0.3);
+}
+.attempts-bar.show { display: block; animation: fadeIn 0.3s; }
+.attempts-text { font-size: 13px; color: var(--error); }
+.attempts-dots { display: flex; gap: 4px; margin-top: 6px; }
+.attempt-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border);
+}
+.attempt-dot.used { background: var(--error); }
+
+/* SUBMIT BTN */
+.btn-primary {
+  width: 100%; padding: 14px;
+  background: var(--primary);
+  border: none; border-radius: 12px; cursor: pointer;
+  color: white; font-family: 'Nunito', sans-serif;
+  font-size: 16px; font-weight: 800;
+  transition: all 0.2s; margin-top: 8px;
+  position: relative; overflow: hidden;
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-primary .btn-loader {
+  display: none; width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  position: absolute; left: 50%; top: 50%; margin: -10px 0 0 -10px;
+}
+.btn-primary.loading .btn-text { opacity: 0; }
+.btn-primary.loading .btn-loader { display: block; }
+
+/* DIVIDER */
+.divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-text { font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+/* ALERT BOX */
+.alert {
+  padding: 12px 16px; border-radius: 10px;
+  font-size: 13px; margin-bottom: 16px;
+  display: none; animation: fadeIn 0.3s;
+}
+.alert.show { display: flex; align-items: center; gap: 8px; }
+.alert.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: var(--error); }
+.alert.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--success); }
+.alert.warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #F59E0B; }
+.alert-icon { font-size: 16px; }
+
+/* BLOCKED overlay */
+.blocked-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,0.95);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 40px;
+}
+.blocked-overlay.show { display: flex; }
+.blocked-icon { font-size: 60px; margin-bottom: 20px; }
+.blocked-title { font-size: 28px; font-weight: 900; color: var(--error); margin-bottom: 10px; }
+.blocked-text { font-size: 16px; color: var(--text2); margin-bottom: 30px; }
+.blocked-timer { font-size: 48px; font-weight: 900; color: var(--text); margin-bottom: 20px; }
+
+/* FOOTER LINKS */
+.auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text2); }
+.auth-footer a { color: var(--primary); text-decoration: none; font-weight: 700; }
+
+/* FEATURES SIDE */
+.features-side {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 380px;
+  background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 100px 40px 40px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+@media (max-width: 900px) { .features-side { display: none; } }
+.feat-title { font-size: 32px; font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+.feat-title span { color: var(--primary); }
+.feat-sub { font-size: 15px; color: var(--text2); margin-bottom: 36px; line-height: 1.6; }
+.feat-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.feat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.feat-icon.blue { background: rgba(0,180,255,0.15); color: var(--primary); }
+.feat-icon.purple { background: rgba(124,58,237,0.15); color: var(--accent); }
+.feat-icon.orange { background: rgba(255,107,53,0.15); color: var(--secondary); }
+.feat-icon.green { background: rgba(16,185,129,0.15); color: var(--green); }
+.feat-label { font-size: 14px; font-weight: 700; }
+.feat-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* SELECT */
+select.form-input { cursor: pointer; }
+select.form-input option { background: var(--bg2); }
+
+/* User check indicator */
+.username-check {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; display: none;
+}
+.username-check.checking { display: block; color: var(--text3); animation: spin 0.6s linear infinite; }
+.username-check.taken { display: block; color: var(--error); }
+.username-check.available { display: block; color: var(--success); }
+
+/* GAPRO LOGO SVG */
+.gapro-logo-svg { width: 120px; height: 40px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<div class="bg-stars" id="bgStars"></div>
+
+<!-- Features side panel (desktop) -->
+<div class="features-side">
+  <svg class="gapro-logo-svg" viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="36" height="36" rx="9" fill="#00B4FF" x="0" y="2"/>
+    <rect width="28" height="28" rx="6" fill="#161B27" x="4" y="6"/>
+    <text x="18" y="25" font-family="Nunito" font-weight="900" font-size="18" fill="#00B4FF" text-anchor="middle">G</text>
+    <text x="52" y="28" font-family="Nunito" font-weight="900" font-size="24" fill="#E8EAF0" letter-spacing="-0.5">GAPRO</text>
+  </svg>
+  <div class="feat-title">El universo de<br><span>tus mundos</span></div>
+  <div class="feat-sub">Crea, juega y explora millones de experiencias con amigos de todo el mundo.</div>
+  <div class="feat-item">
+    <div class="feat-icon blue">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <div><div class="feat-label">Mundos infinitos</div><div class="feat-desc">Miles de experiencias creadas por la comunidad</div></div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon purple">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div><div class="feat-label">Multijugador real</div><div class="feat-desc">Juega con miles de personas al mismo tiempo</div></div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon orange">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+    <div><div class="feat-label">Avatar único</div><div class="feat-desc">Personaliza tu personaje con editor de píxeles</div></div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon green">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div><div class="feat-label">Gapro Studio</div><div class="feat-desc">Crea mundos directamente desde el navegador</div></div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <a href="#" class="logo">
+    <div class="logo-icon"></div>
+    <span class="logo-text">Ga<span>pro</span></span>
+  </a>
+  <div style="display:flex;gap:10px;">
+    <a href="home.html" style="font-size:13px;color:var(--text2);text-decoration:none;padding:8px 14px;border-radius:8px;transition:all 0.2s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text2)'">Explorar</a>
+  </div>
+</header>
+
+<!-- Blocked overlay -->
+<div class="blocked-overlay" id="blockedOverlay">
+  <div class="blocked-icon">
+    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+  </div>
+  <div class="blocked-title">Cuenta bloqueada</div>
+  <div class="blocked-text">Demasiados intentos fallidos. Espera antes de intentarlo de nuevo.</div>
+  <div class="blocked-timer" id="blockTimer">05:00</div>
+  <div style="font-size:14px;color:var(--text3);">La cuenta se desbloqueará automáticamente</div>
+</div>
+
+<!-- Main -->
+<div class="main" style="padding-left: max(20px, calc((100vw - 380px) / 2 - 220px + 380px));">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <!-- Logo mobile -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+        <div class="logo-icon" style="width:40px;height:40px;border-radius:11px;"></div>
+        <div>
+          <div style="font-size:20px;font-weight:900;">Ga<span style="color:var(--primary);">pro</span></div>
+          <div style="font-size:12px;color:var(--text2);">Juega. Crea. Explora.</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('login')">Iniciar sesion</button>
+        <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+      </div>
+
+      <!-- ALERT -->
+      <div class="alert error" id="alertBox">
+        <span class="alert-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <span id="alertText"></span>
+      </div>
+
+      <!-- Failed attempts bar -->
+      <div class="attempts-bar" id="attemptsBar">
+        <div class="attempts-text" id="attemptsText">Intentos fallidos</div>
+        <div class="attempts-dots" id="attemptsDots">
+          <div class="attempt-dot" id="dot1"></div>
+          <div class="attempt-dot" id="dot2"></div>
+          <div class="attempt-dot" id="dot3"></div>
+          <div class="attempt-dot" id="dot4"></div>
+          <div class="attempt-dot" id="dot5"></div>
+        </div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="form-section active" id="loginSection">
+        <div class="form-group input-icon">
+          <label class="form-label">Usuario o ID</label>
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input class="form-input" type="text" id="loginUser" placeholder="Tu nombre de usuario o ID" autocomplete="username">
+          <span class="error-msg" id="loginUserErr">Ingresa tu usuario o ID</span>
+        </div>
+        <div class="form-group input-icon" style="position:relative;">
+          <label class="form-label">Contraseña</label>
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input class="form-input" type="password" id="loginPass" placeholder="Tu contraseña" autocomplete="current-password">
+          <button class="toggle-pass" type="button" onclick="togglePass('loginPass',this)" title="Mostrar contraseña">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <span class="error-msg" id="loginPassErr">Contraseña incorrecta</span>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;margin-top:-8px;">
+          <a href="#" style="font-size:13px;color:var(--primary);text-decoration:none;">Olvidé mi contraseña</a>
+        </div>
+
+        <button class="btn-primary" onclick="doLogin()">
+          <span class="btn-text">Iniciar sesion</span>
+          <div class="btn-loader"></div>
+        </button>
+
+        <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text2);">
+          ¿No tienes cuenta? <a href="#" style="color:var(--primary);font-weight:700;" onclick="switchTab('register')">Registrate gratis</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="form-section" id="registerSection">
+        <!-- Username -->
+        <div class="form-group" style="position:relative;">
+          <label class="form-label">Nombre de usuario</label>
+          <div class="input-icon">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input class="form-input" type="text" id="regUser" placeholder="Ej: GaproPlayer123" autocomplete="off" oninput="checkUsername(this.value)">
+            <span class="username-check" id="userCheck">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <span class="error-msg" id="regUserErr">Este nombre ya está en uso</span>
+          <span class="success-msg" id="regUserOk">Nombre disponible</span>
+        </div>
+
+        <!-- Birthdate -->
+        <div class="form-group">
+          <label class="form-label">Fecha de nacimiento</label>
+          <div class="date-row">
+            <select class="form-input" id="regDay">
+              <option value="">Dia</option>
+              <script>for(let i=1;i<=31;i++) document.write(`<option>${i}</option>`);</script>
+            </select>
+            <select class="form-input" id="regMonth">
+              <option value="">Mes</option>
+              <option value="1">Enero</option><option value="2">Febrero</option>
+              <option value="3">Marzo</option><option value="4">Abril</option>
+              <option value="5">Mayo</option><option value="6">Junio</option>
+              <option value="7">Julio</option><option value="8">Agosto</option>
+              <option value="9">Septiembre</option><option value="10">Octubre</option>
+              <option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+          </div>
+          <span class="error-msg" id="regBdErr">Selecciona tu fecha de nacimiento</span>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <label class="form-label">Genero</label>
+          <div class="gender-row">
+            <div class="gender-btn" id="genderM" onclick="selectGender('M')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15" y1="6" x2="22" y2="1"/><line x1="17" y1="1" x2="22" y2="1"/><line x1="22" y1="1" x2="22" y2="6"/></svg>
+              <span>Hombre</span>
+            </div>
+            <div class="gender-btn" id="genderF" onclick="selectGender('F')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><line x1="12" y1="14" x2="12" y2="22"/><line x1="9" y1="19" x2="15" y2="19"/></svg>
+              <span>Mujer</span>
+            </div>
+          </div>
+          <span class="error-msg" id="regGenderErr">Selecciona tu genero</span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group" style="position:relative;">
+          <label class="form-label">Contraseña</label>
+          <div class="input-icon">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input class="form-input" type="password" id="regPass" placeholder="Min. 8 caracteres" oninput="checkStrength(this.value)">
+            <button class="toggle-pass" type="button" onclick="togglePass('regPass',this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="pass-strength">
+            <div class="pass-bar"><div class="pass-fill" id="passFill"></div></div>
+            <span class="pass-label" id="passLabel">Ingresa una contraseña</span>
+          </div>
+          <span class="error-msg" id="regPassErr">La contraseña debe tener al menos 8 caracteres</span>
+        </div>
+
+        <!-- CAPTCHA -->
+        <div class="form-group">
+          <label class="form-label">Verificacion</label>
+          <div class="captcha-box">
+            <div class="captcha-q">Cuanto es <strong id="captchaQ">?</strong></div>
+            <input class="captcha-input" type="number" id="captchaAns" placeholder="=">
+          </div>
+          <span class="error-msg" id="captchaErr">Respuesta incorrecta</span>
+        </div>
+
+        <!-- Terms -->
+        <div class="form-group">
+          <div class="check-row">
+            <div class="check-box" id="termsCheck" onclick="toggleCheck('termsCheck')"></div>
+            <label class="check-label" onclick="toggleCheck('termsCheck')">
+              Acepto los <a href="#">Terminos de Uso</a> y la <a href="#">Politica de Privacidad</a> de Gapro
+            </label>
+          </div>
+          <span class="error-msg" id="termsErr">Debes aceptar los terminos</span>
+        </div>
+
+        <button class="btn-primary" onclick="doRegister()">
+          <span class="btn-text">Crear cuenta gratis</span>
+          <div class="btn-loader"></div>
+        </button>
+
+        <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text2);">
+          ¿Ya tienes cuenta? <a href="#" style="color:var(--primary);font-weight:700;" onclick="switchTab('login')">Inicia sesion</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--text3);">
+      Gapro &copy; 2025 &mdash; No afiliado con Roblox Corporation.
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────
+let users = JSON.parse(localStorage.getItem('gapro_users') || '[]');
+// Add default admin
+if (!users.find(u => u.username === 'gaproadmin')) {
+  users.push({
+    id: '1',
+    username: 'gaproadmin',
+    password: 'julio2012*',
+    role: 'Owner',
+    gender: 'M',
+    birthDay: 1, birthMonth: 1,
+    createdAt: Date.now(),
+    avatar: null,
+    description: 'Fundador de Gapro',
+    verified: true,
+    gapros: 10000,
+    rank: 'Owner',
+    isAdmin: true,
+    sharedAdmins: []
+  });
+  saveUsers();
+}
+
+let failedAttempts = parseInt(localStorage.getItem('gapro_fails') || '0');
+let blockUntil = parseInt(localStorage.getItem('gapro_block') || '0');
+let captchaA, captchaB, captchaOp;
+let selectedGender = null;
+let usernameTimer = null;
+
+function saveUsers() { localStorage.setItem('gapro_users', JSON.stringify(users)); }
+
+// ─── BG STARS ────────────────────────────────────────────────────
+(function(){
+  const bg = document.getElementById('bgStars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2+0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*4}s;`;
+    bg.appendChild(s);
+  }
+})();
+
+// ─── CAPTCHA ─────────────────────────────────────────────────────
+function genCaptcha(){
+  captchaA = Math.floor(Math.random()*12)+1;
+  captchaB = Math.floor(Math.random()*10)+1;
+  captchaOp = Math.random()>0.5 ? '+' : '-';
+  if(captchaOp==='-'&&captchaB>captchaA){ let t=captchaA;captchaA=captchaB;captchaB=t; }
+  document.getElementById('captchaQ').textContent = `${captchaA} ${captchaOp} ${captchaB}`;
+}
+genCaptcha();
+
+function captchaCorrect(){
+  const ans = parseInt(document.getElementById('captchaAns').value);
+  const correct = captchaOp==='+' ? captchaA+captchaB : captchaA-captchaB;
+  return ans === correct;
+}
+
+// ─── TAB SWITCH ──────────────────────────────────────────────────
+function switchTab(t){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(t==='login'?0:1)));
+  document.getElementById('loginSection').classList.toggle('active',t==='login');
+  document.getElementById('registerSection').classList.toggle('active',t==='register');
+  hideAlert();
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────
+function showAlert(msg, type='error'){
+  const b=document.getElementById('alertBox'); const t=document.getElementById('alertText');
+  b.className='alert show '+type; t.textContent=msg;
+}
+function hideAlert(){ document.getElementById('alertBox').classList.remove('show'); }
+
+function showErr(id, msg){ 
+  const el=document.getElementById(id); el.textContent=msg||el.textContent; el.classList.add('show');
+  const input=el.previousElementSibling||el.parentElement.querySelector('input,select');
+  if(input&&input.classList) input.classList.add('error');
+}
+function clearErr(id){
+  document.getElementById(id).classList.remove('show');
+}
+
+function togglePass(id, btn){
+  const inp=document.getElementById(id);
+  const showing = inp.type==='text';
+  inp.type = showing?'password':'text';
+  btn.innerHTML = showing
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+}
+
+function selectGender(g){
+  selectedGender=g;
+  document.getElementById('genderM').classList.toggle('selected',g==='M');
+  document.getElementById('genderF').classList.toggle('selected',g==='F');
+  clearErr('regGenderErr');
+}
+
+function toggleCheck(id){
+  document.getElementById(id).classList.toggle('checked');
+  clearErr(id.replace('Check','Err'));
+}
+
+// ─── USERNAME CHECK ───────────────────────────────────────────────
+function checkUsername(val){
+  clearTimeout(usernameTimer);
+  const chk = document.getElementById('userCheck');
+  const errEl = document.getElementById('regUserErr');
+  const okEl = document.getElementById('regUserOk');
+  errEl.classList.remove('show'); okEl.classList.remove('show');
+  const inp = document.getElementById('regUser');
+  inp.classList.remove('error','success');
+
+  if(val.length < 3) { chk.className='username-check'; return; }
+  chk.className = 'username-check checking';
+  chk.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="animation:spin 0.6s linear infinite"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>';
+
+  usernameTimer = setTimeout(()=>{
+    const taken = users.some(u=>u.username.toLowerCase()===val.toLowerCase());
+    if(taken){
+      chk.className='username-check taken';
+      chk.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      errEl.textContent='Este nombre de usuario ya está en uso'; errEl.classList.add('show');
+      inp.classList.add('error');
+    } else {
+      chk.className='username-check available';
+      chk.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+      okEl.textContent='Nombre disponible'; okEl.classList.add('show');
+      inp.classList.add('success');
+    }
+  }, 600);
+}
+
+// ─── PASSWORD STRENGTH ────────────────────────────────────────────
+function checkStrength(v){
+  const fill=document.getElementById('passFill'), label=document.getElementById('passLabel');
+  if(!v){ fill.style.width='0'; label.textContent='Ingresa una contraseña'; return; }
+  let score=0;
+  if(v.length>=8) score++;
+  if(v.length>=12) score++;
+  if(/[A-Z]/.test(v)) score++;
+  if(/[0-9]/.test(v)) score++;
+  if(/[^A-Za-z0-9]/.test(v)) score++;
+  const levels=[
+    {w:'20%',c:'#EF4444',t:'Muy débil'},
+    {w:'40%',c:'#F59E0B',t:'Débil'},
+    {w:'60%',c:'#EAB308',t:'Regular'},
+    {w:'80%',c:'#22C55E',t:'Fuerte'},
+    {w:'100%',c:'#10B981',t:'Muy fuerte'}
+  ];
+  const l=levels[Math.max(0,score-1)];
+  fill.style.width=l.w; fill.style.background=l.c;
+  label.textContent=l.t; label.style.color=l.c;
+}
+
+// ─── BLOCK SYSTEM ────────────────────────────────────────────────
+function checkBlock(){
+  if(Date.now() < blockUntil){
+    showBlockOverlay();
+    return true;
+  }
+  return false;
+}
+
+function addFailedAttempt(){
+  failedAttempts++;
+  localStorage.setItem('gapro_fails', failedAttempts);
+  const bar=document.getElementById('attemptsBar');
+  bar.classList.add('show');
+  for(let i=1;i<=5;i++){
+    document.getElementById('dot'+i).classList.toggle('used', i<=failedAttempts);
+  }
+  document.getElementById('attemptsText').textContent=`${failedAttempts}/5 intentos fallidos`;
+  if(failedAttempts>=5){
+    blockUntil = Date.now()+5*60*1000;
+    localStorage.setItem('gapro_block', blockUntil);
+    failedAttempts=0;
+    localStorage.setItem('gapro_fails','0');
+    showBlockOverlay();
+  }
+}
+
+function showBlockOverlay(){
+  document.getElementById('blockedOverlay').classList.add('show');
+  updateBlockTimer();
+}
+
+function updateBlockTimer(){
+  const rem = Math.max(0, blockUntil - Date.now());
+  if(rem<=0){ document.getElementById('blockedOverlay').classList.remove('show'); return; }
+  const m=Math.floor(rem/60000), s=Math.floor((rem%60000)/1000);
+  document.getElementById('blockTimer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  setTimeout(updateBlockTimer, 1000);
+}
+
+// ─── LOGIN ───────────────────────────────────────────────────────
+function doLogin(){
+  if(checkBlock()) return;
+  hideAlert();
+  const uEl=document.getElementById('loginUser'), pEl=document.getElementById('loginPass');
+  const u=uEl.value.trim(), p=pEl.value;
+  let valid=true;
+  uEl.classList.remove('error'); pEl.classList.remove('error');
+  if(!u){ uEl.classList.add('error'); showAlert('Ingresa tu nombre de usuario o ID'); return; }
+  if(!p){ pEl.classList.add('error'); showAlert('Ingresa tu contraseña'); return; }
+
+  const btn=document.querySelector('#loginSection .btn-primary');
+  btn.classList.add('loading'); btn.disabled=true;
+
+  setTimeout(()=>{
+    btn.classList.remove('loading'); btn.disabled=false;
+    const user = users.find(u2=>
+      (u2.username.toLowerCase()===u.toLowerCase() || u2.id===u) && u2.password===p
+    );
+    if(!user){
+      uEl.classList.add('error'); pEl.classList.add('error');
+      showAlert('Usuario o contraseña incorrectos. Verifica tus datos.');
+      addFailedAttempt();
+    } else {
+      failedAttempts=0; localStorage.setItem('gapro_fails','0');
+      localStorage.setItem('gapro_session', JSON.stringify({id:user.id, username:user.username, ts:Date.now()}));
+      // Log
+      const logs=JSON.parse(localStorage.getItem('gapro_loginlogs')||'[]');
+      logs.unshift({user:user.username, time:new Date().toLocaleString(), id:user.id});
+      localStorage.setItem('gapro_loginlogs', JSON.stringify(logs.slice(0,50)));
+      showAlert('Bienvenido de vuelta, '+user.username+'!', 'success');
+      setTimeout(()=>{ window.location.href='home.html'; },1200);
+    }
+  }, 900);
+}
+
+// ─── REGISTER ────────────────────────────────────────────────────
+function doRegister(){
+  hideAlert();
+  let valid=true;
+  const uv=document.getElementById('regUser').value.trim();
+  const dy=document.getElementById('regDay').value;
+  const dm=document.getElementById('regMonth').value;
+  const pv=document.getElementById('regPass').value;
+
+  ['regUserErr','regBdErr','regGenderErr','regPassErr','captchaErr','termsErr'].forEach(clearErr);
+
+  if(!uv||uv.length<3){ showErr('regUserErr','El nombre debe tener al menos 3 caracteres'); valid=false; }
+  else if(users.some(u=>u.username.toLowerCase()===uv.toLowerCase())){ showErr('regUserErr','Ese nombre de usuario ya está en uso'); valid=false; }
+  else if(!/^[a-zA-Z0-9_]+$/.test(uv)){ showErr('regUserErr','Solo letras, números y guiones bajos'); valid=false; }
+
+  if(!dy||!dm){ showErr('regBdErr','Selecciona tu fecha de nacimiento'); valid=false; }
+  if(!selectedGender){ showErr('regGenderErr','Selecciona tu género'); valid=false; }
+  if(!pv||pv.length<8){ showErr('regPassErr','La contraseña debe tener al menos 8 caracteres'); valid=false; }
+
+  if(!captchaCorrect()){ showErr('captchaErr','Respuesta incorrecta'); genCaptcha(); document.getElementById('captchaAns').value=''; valid=false; }
+  if(!document.getElementById('termsCheck').classList.contains('checked')){ showErr('termsErr','Debes aceptar los términos'); valid=false; }
+
+  if(!valid) return;
+
+  const btn=document.querySelector('#registerSection .btn-primary');
+  btn.classList.add('loading'); btn.disabled=true;
+
+  setTimeout(()=>{
+    btn.classList.remove('loading'); btn.disabled=false;
+    const newUser = {
+      id: String(users.length+2),
+      username: uv,
+      password: pv,
+      gender: selectedGender,
+      birthDay: parseInt(dy),
+      birthMonth: parseInt(dm),
+      createdAt: Date.now(),
+      avatar: null,
+      description: '',
+      verified: false,
+      gapros: 0,
+      rank: 'Player',
+      isAdmin: false,
+      sharedAdmins: []
+    };
+    users.push(newUser);
+    saveUsers();
+    localStorage.setItem('gapro_session', JSON.stringify({id:newUser.id, username:newUser.username, ts:Date.now()}));
+    showAlert('Cuenta creada exitosamente. Bienvenido a Gapro!', 'success');
+    setTimeout(()=>{ window.location.href='avatar.html'; },1200);
+  }, 1000);
+}
+
+// Enter key
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('loginSection').classList.contains('active')) doLogin();
+    else doRegister();
+  }
+});
+</script>
+</body>
+</html>
